@@ -1,0 +1,27 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+
+- checkout: self
+
+- task: Maven@4
+  displayName: 'Build Spring Boot Application'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'clean package -DskipTests'
+    publishJUnitResults: false
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    mavenVersionOption: 'Default'
+
+- script: |
+    docker build -t petclinic:$(Build.BuildId) .
+  displayName: 'Build Docker Image'
+
+- script: |
+    docker images
+  displayName: 'List Docker Images'
